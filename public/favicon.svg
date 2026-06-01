@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LLMs.txt Generator">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M16 18h11v5h-6v18h-5V18Zm18 0h5v18h9v5H34V18Z" fill="#ffffff"/>
+  <path d="M16 49h32" stroke="#60a5fa" stroke-width="5" stroke-linecap="round"/>
+</svg>

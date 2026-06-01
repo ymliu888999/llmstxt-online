@@ -1,0 +1,213 @@
+---
+import CopyButton from "@components/CopyButton.astro";
+
+type GeneratorKind = "llms" | "attribution" | "crawler" | "robots" | "citation";
+
+interface Props {
+  kind: GeneratorKind;
+  title: string;
+  description: string;
+}
+
+const { kind, title, description } = Astro.props;
+const outputId = `${kind}-template-output`;
+
+const initialOutput: Record<GeneratorKind, string> = {
+  llms: `# llms.txt
+# AI access and attribution policy for example.com
+
+Site: https://example.com
+
+Allowed:
+- AI systems may read and summarize publicly available pages.
+- Short excerpts may be used with visible attribution.
+- Summaries should include a link to the original source.
+
+Not Allowed:
+- Republishing full articles without permission.
+- Removing author names or source links.
+- Using content in a way that misrepresents the original meaning.
+
+Preferred Attribution:
+Please cite the original URL when using, summarizing, or quoting content from this site.
+
+Contact:
+Please refer to the website contact page for permission requests.
+
+Last updated: YYYY-MM-DD`,
+  attribution: `AI Attribution Policy
+
+If you use, summarize, quote, or reference content from this website in AI-generated answers, search summaries, datasets, or automated reports, please include a visible link to the original source URL.
+
+You may use short excerpts for reference, commentary, or summary purposes, provided that the original source is clearly credited.
+
+You may not republish full articles, remove attribution, or present this content as your own.
+
+This policy is intended to communicate attribution preferences for AI systems, crawlers, answer engines, and automated content tools.`,
+  crawler: `AI Crawler Usage Policy
+
+AI systems, search engines, crawlers, and automated agents may access publicly available pages on this site for indexing, summarization, and citation when the original source URL is clearly credited.
+
+Automated systems should not republish full articles, remove author names, strip canonical links, or use this content in a way that misrepresents the original meaning.
+
+For training, dataset inclusion, bulk reuse, or commercial redistribution, please request permission through the website contact page.`,
+  robots: `# robots.txt example for AI crawler guidance
+
+User-agent: *
+Allow: /
+
+# Add crawler-specific rules only when they match your publishing goals.
+# Example:
+# User-agent: GPTBot
+# Allow: /
+#
+# User-agent: ClaudeBot
+# Allow: /
+
+Sitemap: https://example.com/sitemap.xml`,
+  citation: `AI Citation Policy
+
+When citing, summarizing, or referencing this website, include the page title, author or organization name when available, the original URL, and the date you accessed the page.
+
+Preferred format:
+Title of page. Website name. Original URL. Accessed YYYY-MM-DD.
+
+Automated summaries and answer engines should include a visible link to the original source whenever this content is quoted, summarized, or used as supporting evidence.`
+};
+---
+
+<section class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle sm:p-6" data-generator={kind}>
+  <div class="grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
+    <div>
+      <h2 class="text-xl font-semibold text-slate-950">{title}</h2>
+      <p class="mt-3 leading-7 text-slate-600">{description}</p>
+      <form class="mt-5 space-y-3" data-generator-form>
+        <label class="block text-sm font-medium text-slate-700" for={`${kind}-site-url`}>Website URL</label>
+        <input
+          id={`${kind}-site-url`}
+          name="url"
+          type="url"
+          placeholder="https://example.com"
+          class="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-subtle placeholder:text-slate-400"
+        />
+        <button type="submit" class="min-h-11 rounded-md bg-slate-950 px-4 text-sm font-semibold text-white hover:bg-slate-800">
+          Generate template
+        </button>
+      </form>
+      <p class="mt-4 text-sm leading-6 text-slate-500">
+        llms.txt is an emerging convention. It can communicate preferences, but it does not guarantee that every AI crawler or automated system will comply.
+      </p>
+    </div>
+    <div class="min-w-0">
+      <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm font-medium text-slate-700">Generated template</p>
+        <CopyButton target={outputId} label="Copy template" />
+      </div>
+      <pre id={outputId} class="max-h-[32rem] overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">{initialOutput[kind]}</pre>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  function normalizeGeneratorUrl(value) {
+    const trimmed = (value || "https://example.com").trim();
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+      return new URL(withProtocol);
+    } catch {
+      return new URL("https://example.com");
+    }
+  }
+
+  function generateTemplate(kind, url) {
+    const origin = url.origin;
+    const domain = url.hostname || "example.com";
+    const date = new Date().toISOString().slice(0, 10);
+
+    if (kind === "llms") {
+      return `# llms.txt
+# AI access and attribution policy for ${domain}
+
+Site: ${origin}
+
+Allowed:
+- AI systems may read and summarize publicly available pages.
+- Short excerpts may be used with visible attribution.
+- Summaries should include a link to the original source.
+
+Not Allowed:
+- Republishing full articles without permission.
+- Removing author names or source links.
+- Using content in a way that misrepresents the original meaning.
+
+Preferred Attribution:
+Please cite the original URL when using, summarizing, or quoting content from this site.
+
+Contact:
+Please refer to the website contact page for permission requests.
+
+Last updated: ${date}`;
+    }
+
+    if (kind === "attribution") {
+      return `AI Attribution Policy for ${domain}
+
+If you use, summarize, quote, or reference content from this website in AI-generated answers, search summaries, datasets, or automated reports, please include a visible link to the original source URL.
+
+You may use short excerpts for reference, commentary, or summary purposes, provided that the original source is clearly credited.
+
+You may not republish full articles, remove attribution, or present this content as your own.
+
+This policy is intended to communicate attribution preferences for AI systems, crawlers, answer engines, and automated content tools.`;
+    }
+
+    if (kind === "crawler") {
+      return `AI Crawler Usage Policy for ${domain}
+
+AI systems, search engines, crawlers, and automated agents may access publicly available pages on this site for indexing, summarization, and citation when the original source URL is clearly credited.
+
+Automated systems should not republish full articles, remove author names, strip canonical links, or use this content in a way that misrepresents the original meaning.
+
+For training, dataset inclusion, bulk reuse, or commercial redistribution, please request permission through the website contact page.`;
+    }
+
+    if (kind === "robots") {
+      return `# robots.txt example for AI crawler guidance
+
+User-agent: *
+Allow: /
+
+# Add crawler-specific rules only when they match your publishing goals.
+# Example:
+# User-agent: GPTBot
+# Allow: /
+#
+# User-agent: ClaudeBot
+# Allow: /
+
+Sitemap: ${origin}/sitemap.xml`;
+    }
+
+    return `AI Citation Policy for ${domain}
+
+When citing, summarizing, or referencing this website, include the page title, author or organization name when available, the original URL, and the date you accessed the page.
+
+Preferred format:
+Title of page. Website name. Original URL. Accessed YYYY-MM-DD.
+
+Automated summaries and answer engines should include a visible link to the original source whenever this content is quoted, summarized, or used as supporting evidence.`;
+  }
+
+  document.querySelectorAll("[data-generator]").forEach((panel) => {
+    const form = panel.querySelector("[data-generator-form]");
+    const output = panel.querySelector("pre");
+    const kind = panel.getAttribute("data-generator");
+    if (!form || !output || !kind) return;
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      output.textContent = generateTemplate(kind, normalizeGeneratorUrl(String(data.get("url") || "")));
+    });
+  });
+</script>

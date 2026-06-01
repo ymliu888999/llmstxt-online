@@ -1,0 +1,8 @@
+name = "llms-txt-generator"
+compatibility_date = "2026-05-24"
+pages_build_output_dir = "./dist"
+
+[[kv_namespaces]]
+binding = "WAITLIST"
+id = "fa7b7be30a314a2a823cde1f5f9c09a2"
+preview_id = "fa7b7be30a314a2a823cde1f5f9c09a2"

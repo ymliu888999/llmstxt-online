@@ -1,0 +1,35 @@
+---
+const toolLinks = [
+  { href: "/", label: "Checker" },
+  { href: "/llms-txt-generator", label: "llms.txt Generator" },
+  { href: "/ai-attribution-policy-generator", label: "Attribution Policy" },
+  { href: "/ai-crawler-policy-generator", label: "Crawler Policy" }
+];
+
+const guideLinks = [
+  { href: "/robots-txt-for-ai-crawlers", label: "robots.txt" },
+  { href: "/protect-blog-content-from-ai", label: "Blog Protection" },
+  { href: "/ai-scraper-checklist", label: "Checklist" }
+];
+---
+
+<header class="border-b border-slate-200 bg-white/95">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 text-sm font-semibold text-slate-950" aria-label="LLMs.txt Generator home">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-slate-950 font-mono text-xs text-white">LL</span>
+        <span>LLMs.txt Generator</span>
+      </a>
+      <nav class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-slate-600" aria-label="Primary navigation">
+        <a class="hover:text-slate-950" href="/content-attribution-checker">Tools</a>
+        <a class="hover:text-slate-950" href="/robots-txt-for-ai-crawlers">Guides</a>
+        <a class="hover:text-slate-950" href="/about">About</a>
+      </nav>
+    </div>
+    <div class="hidden flex-wrap gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500 md:flex">
+      {toolLinks.map((link) => <a class="rounded-md px-2 py-1 hover:bg-slate-100 hover:text-slate-950" href={link.href}>{link.label}</a>)}
+      <span class="px-1 text-slate-300">/</span>
+      {guideLinks.map((link) => <a class="rounded-md px-2 py-1 hover:bg-slate-100 hover:text-slate-950" href={link.href}>{link.label}</a>)}
+    </div>
+  </div>
+</header>

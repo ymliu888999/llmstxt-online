@@ -1,0 +1,128 @@
+---
+import GeneratorPanel from "@components/GeneratorPanel.astro";
+import UrlAnalyzer from "@components/UrlAnalyzer.astro";
+import Waitlist from "@components/Waitlist.astro";
+import FAQ from "@components/FAQ.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+const faqItems = [
+  {
+    question: "Does this tool use AI or a paid API?",
+    answer:
+      "No. The first version uses rule-based checks only. It does not call OpenAI, Claude, Gemini, or any other model API."
+  },
+  {
+    question: "Does it save submitted URLs?",
+    answer:
+      "No. The tool does not use a database and does not save submitted URLs or fetched page content."
+  },
+  {
+    question: "Can llms.txt guarantee attribution?",
+    answer:
+      "No. llms.txt is an emerging convention. It can communicate preferences, but it cannot guarantee compliance by AI crawlers or automated systems."
+  }
+];
+---
+
+<BaseLayout
+  title="Free llms.txt Generator & AI Attribution Policy Checker"
+  description="Check whether your website is ready for AI crawlers, attribution, and content citation, then generate llms.txt and AI attribution policy templates."
+  canonicalPath="/"
+>
+  <section class="bg-white">
+    <div class="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1fr_0.85fr] lg:px-8 lg:py-20">
+      <div>
+        <h1 class="text-4xl font-semibold tracking-normal text-slate-950 sm:text-5xl lg:text-6xl">
+          Free llms.txt Generator & AI Attribution Policy Checker
+        </h1>
+        <p class="mt-6 max-w-3xl text-lg leading-8 text-slate-600">
+          Check if your website is ready for AI crawlers, attribution, and content citation — then generate a simple llms.txt and AI attribution policy in seconds.
+        </p>
+      </div>
+
+      <div class="order-2 lg:order-3 lg:col-span-2">
+        <UrlAnalyzer />
+      </div>
+
+      <aside class="order-3 self-start rounded-lg border border-slate-200 bg-slate-50 p-5 shadow-subtle lg:order-2" aria-label="Example readiness report preview">
+        <div class="rounded-lg border border-slate-200 bg-white p-4">
+          <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+            <p class="text-sm font-semibold text-slate-950">Readiness snapshot</p>
+            <span class="rounded-md bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">Preview</span>
+          </div>
+          <div class="mt-4 space-y-3">
+            <div class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
+              <span class="text-sm text-slate-600">robots.txt</span>
+              <span class="text-sm font-medium text-emerald-700">Detected</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
+              <span class="text-sm text-slate-600">llms.txt</span>
+              <span class="text-sm font-medium text-amber-800">Missing</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
+              <span class="text-sm text-slate-600">Attribution policy</span>
+              <span class="text-sm font-medium text-amber-800">Missing</span>
+            </div>
+            <div class="flex items-center justify-between gap-3 rounded-md border border-slate-200 px-3 py-2">
+              <span class="text-sm text-slate-600">Canonical link</span>
+              <span class="text-sm font-medium text-emerald-700">Detected</span>
+            </div>
+          </div>
+          <div class="mt-5 rounded-md bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">
+            <p># llms.txt</p>
+            <p>Site: https://example.com</p>
+            <p>Preferred Attribution:</p>
+            <p>Please cite the original URL.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="border-y border-slate-200 bg-slate-50">
+    <div class="mx-auto grid max-w-6xl gap-6 px-4 py-12 sm:px-6 lg:grid-cols-3 lg:px-8">
+      <div>
+        <h2 class="text-xl font-semibold text-slate-950">Single URL check</h2>
+        <p class="mt-3 leading-7 text-slate-600">Fetch one public HTML page, plus root robots.txt and llms.txt. No recursive crawl, no browser rendering, no login flow.</p>
+      </div>
+      <div>
+        <h2 class="text-xl font-semibold text-slate-950">Rule-based signals</h2>
+        <p class="mt-3 leading-7 text-slate-600">Detect titles, descriptions, canonical links, copyright text, attribution language, citation policy, and AI usage policy keywords.</p>
+      </div>
+      <div>
+        <h2 class="text-xl font-semibold text-slate-950">Ready-to-copy outputs</h2>
+        <p class="mt-3 leading-7 text-slate-600">Generate llms.txt, an AI attribution policy, recommendations, and a Markdown report you can keep with your publishing checklist.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid gap-6 lg:grid-cols-3">
+      <a class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle hover:border-slate-300" href="/llms-txt-generator">
+        <h2 class="text-lg font-semibold text-slate-950">llms.txt Generator</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Generate a root-level policy file for AI summaries, excerpts, source links, and reuse boundaries.</p>
+      </a>
+      <a class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle hover:border-slate-300" href="/ai-attribution-policy-generator">
+        <h2 class="text-lg font-semibold text-slate-950">AI Attribution Policy</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Create a visible policy asking answer engines and automated reports to cite your original URLs.</p>
+      </a>
+      <a class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle hover:border-slate-300" href="/robots-txt-for-ai-crawlers">
+        <h2 class="text-lg font-semibold text-slate-950">robots.txt for AI Crawlers</h2>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Understand what robots.txt can and cannot do for AI crawler access preferences.</p>
+      </a>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pb-6 sm:px-6 lg:px-8">
+    <GeneratorPanel
+      kind="llms"
+      title="Quick llms.txt template"
+      description="Need a template before running a check? Generate a simple starter file and edit it for your website."
+    />
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <Waitlist />
+    <FAQ items={faqItems} />
+  </div>
+</BaseLayout>

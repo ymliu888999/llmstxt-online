@@ -1,0 +1,36 @@
+---
+interface Props {
+  target: string;
+  label?: string;
+}
+
+const { target, label = "Copy" } = Astro.props;
+---
+
+<button
+  type="button"
+  class="inline-flex items-center justify-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-subtle hover:border-slate-400 hover:text-slate-950"
+  data-copy-button
+  data-copy-target={target}
+>
+  {label}
+</button>
+
+<script is:inline>
+  if (!window.__copyButtonsReady) {
+    window.__copyButtonsReady = true;
+    document.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-copy-button]");
+      if (!button) return;
+      const target = button.getAttribute("data-copy-target");
+      const node = target ? document.getElementById(target) : null;
+      if (!node) return;
+      const original = button.textContent;
+      await navigator.clipboard.writeText(node.textContent || "");
+      button.textContent = "Copied";
+      window.setTimeout(() => {
+        button.textContent = original || "Copy";
+      }, 1200);
+    });
+  }
+</script>

@@ -1,0 +1,9 @@
+---
+interface Props {
+  id?: string;
+}
+
+const { id = "analysis-report" } = Astro.props;
+---
+
+<section id={id} class="hidden" aria-live="polite"></section>

@@ -1,0 +1,244 @@
+---
+import ReportCard from "@components/ReportCard.astro";
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+---
+
+<section class={compact ? "py-6" : "py-8"} aria-labelledby="analyzer-heading">
+  <div class="mx-auto max-w-4xl">
+    <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle sm:p-6">
+      <h2 id="analyzer-heading" class="text-xl font-semibold text-slate-950">Analyze a public URL</h2>
+      <form class="mt-5 flex flex-col gap-3 sm:flex-row" data-url-analyzer>
+        <label class="sr-only" for="url-input">Enter your website URL</label>
+        <input
+          id="url-input"
+          name="url"
+          type="text"
+          inputmode="url"
+          autocomplete="url"
+          placeholder="Enter your website URL"
+          class="min-h-12 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base text-slate-950 shadow-subtle placeholder:text-slate-400"
+          required
+        />
+        <button type="submit" class="min-h-12 rounded-md bg-slate-950 px-5 text-sm font-semibold text-white hover:bg-slate-800">
+          Analyze URL
+        </button>
+      </form>
+      <p class="mt-3 hidden text-sm text-red-700" data-url-error></p>
+      <p class="mt-3 hidden text-sm font-medium text-blue-700" data-url-loading>Analyzing your website...</p>
+    </div>
+    <div class="mt-6">
+      <ReportCard />
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  const analyzerForm = document.querySelector("[data-url-analyzer]");
+  const loadingNode = document.querySelector("[data-url-loading]");
+  const errorNode = document.querySelector("[data-url-error]");
+  const reportNode = document.getElementById("analysis-report");
+  let latestReport = null;
+
+  function normalizeInputUrl(value) {
+    const trimmed = value.trim();
+    if (!trimmed) throw new Error("Please enter a URL.");
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    const url = new URL(withProtocol);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      throw new Error("Only http and https URLs are supported.");
+    }
+    return url.toString();
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function badge(label, active) {
+    const classes = active
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : "border-amber-200 bg-amber-50 text-amber-800";
+    const text = active ? "Detected" : "Not detected";
+    return `<span class="inline-flex items-center rounded-md border px-2.5 py-1 text-xs font-medium ${classes}">${escapeHtml(label)}: ${text}</span>`;
+  }
+
+  function resourceStatus(resource) {
+    return resource.exists
+      ? `<span class="text-emerald-700">Detected</span><span class="block break-all text-xs text-slate-500">${escapeHtml(resource.url)}</span>`
+      : `<span class="text-amber-800">Not detected</span><span class="block break-all text-xs text-slate-500">${escapeHtml(resource.url)}</span>`;
+  }
+
+  function renderReport(result) {
+    latestReport = result;
+    const recommendations = result.recommendations.length
+      ? result.recommendations.map((item) => `<li>${escapeHtml(item)}</li>`).join("")
+      : "<li>No urgent gaps were detected. Review your policies periodically as conventions change.</li>";
+
+    reportNode.classList.remove("hidden");
+    reportNode.innerHTML = `
+      <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-subtle sm:p-6">
+        <div class="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-start md:justify-between">
+          <div>
+            <h2 class="text-2xl font-semibold text-slate-950">AI Content Credit Report</h2>
+            <p class="mt-2 break-all text-sm text-slate-600">${escapeHtml(result.url)}</p>
+          </div>
+          <button type="button" id="monitor-site" class="min-h-10 rounded-md bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800">
+            Monitor this site monthly
+          </button>
+        </div>
+
+        <div class="mt-5 grid gap-4 md:grid-cols-3">
+          <div class="rounded-lg border border-slate-200 p-4">
+            <p class="text-xs font-medium uppercase text-slate-500">Page Title</p>
+            <p class="mt-2 text-sm font-medium text-slate-950">${escapeHtml(result.title || "Not detected")}</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-4 md:col-span-2">
+            <p class="text-xs font-medium uppercase text-slate-500">Meta Description</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">${escapeHtml(result.description || "Not detected")}</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-4">
+            <p class="text-xs font-medium uppercase text-slate-500">Content Length</p>
+            <p class="mt-2 text-sm font-medium text-slate-950">${Number(result.contentLength).toLocaleString()} characters</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-4">
+            <p class="text-xs font-medium uppercase text-slate-500">robots.txt status</p>
+            <p class="mt-2 text-sm font-medium">${resourceStatus(result.robotsTxt)}</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 p-4">
+            <p class="text-xs font-medium uppercase text-slate-500">llms.txt status</p>
+            <p class="mt-2 text-sm font-medium">${resourceStatus(result.llmsTxt)}</p>
+          </div>
+        </div>
+
+        <div class="mt-5 flex flex-wrap gap-2">
+          ${badge("Copyright", result.signals.hasCopyright)}
+          ${badge("Attribution policy", result.signals.hasAttribution)}
+          ${badge("Citation policy", result.signals.hasCitationPolicy)}
+          ${badge("AI usage policy", result.signals.hasAIUsagePolicy)}
+          ${badge("Canonical link", result.signals.hasCanonical)}
+        </div>
+
+        <div class="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <h3 class="font-semibold text-slate-950">Recommendations</h3>
+          <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-slate-700">${recommendations}</ol>
+        </div>
+
+        <div class="mt-6 grid gap-5 lg:grid-cols-2">
+          <div>
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h3 class="font-semibold text-slate-950">Generated llms.txt</h3>
+              <button type="button" data-copy-dynamic="llms" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-950">Copy llms.txt</button>
+            </div>
+            <pre class="max-h-96 overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">${escapeHtml(result.generatedLlmsTxt)}</pre>
+          </div>
+          <div>
+            <div class="mb-3 flex items-center justify-between gap-3">
+              <h3 class="font-semibold text-slate-950">Generated AI Attribution Policy</h3>
+              <button type="button" data-copy-dynamic="policy" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-950">Copy Attribution Policy</button>
+            </div>
+            <pre class="max-h-96 overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">${escapeHtml(result.generatedAttributionPolicy)}</pre>
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h3 class="font-semibold text-slate-950">Markdown Report</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-copy-dynamic="markdown" class="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:text-slate-950">Copy Markdown Report</button>
+              <button type="button" data-download-report class="rounded-md bg-slate-950 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800">Download Markdown Report</button>
+            </div>
+          </div>
+          <pre class="max-h-[32rem] overflow-auto rounded-lg border border-slate-200 bg-slate-950 p-4 font-mono text-xs leading-6 text-slate-100">${escapeHtml(result.markdownReport)}</pre>
+        </div>
+
+        <p class="mt-6 text-sm leading-6 text-slate-500">
+          This tool provides technical and content policy suggestions only. It is not legal advice. llms.txt is an emerging convention and does not guarantee compliance by AI crawlers or automated systems.
+        </p>
+      </div>
+    `;
+
+    reportNode.querySelector("#monitor-site")?.addEventListener("click", () => {
+      document.querySelectorAll("[data-waitlist-site-url]").forEach((input) => {
+        input.value = latestReport.url;
+      });
+      document.getElementById("waitlist")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    reportNode.querySelectorAll("[data-copy-dynamic]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const type = button.getAttribute("data-copy-dynamic");
+        const value =
+          type === "llms"
+            ? latestReport.generatedLlmsTxt
+            : type === "policy"
+              ? latestReport.generatedAttributionPolicy
+              : latestReport.markdownReport;
+        const original = button.textContent;
+        await navigator.clipboard.writeText(value);
+        button.textContent = "Copied";
+        window.setTimeout(() => {
+          button.textContent = original;
+        }, 1200);
+      });
+    });
+
+    reportNode.querySelector("[data-download-report]")?.addEventListener("click", () => {
+      const blob = new Blob([latestReport.markdownReport], { type: "text/markdown;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "ai-attribution-readiness-report.md";
+      document.body.appendChild(link);
+      link.click();
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    });
+  }
+
+  if (analyzerForm) {
+    analyzerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      errorNode.classList.add("hidden");
+      reportNode.classList.add("hidden");
+
+      let url = "";
+      try {
+        const data = new FormData(analyzerForm);
+        url = normalizeInputUrl(String(data.get("url") || ""));
+      } catch (error) {
+        errorNode.textContent = error instanceof Error ? error.message : "Please enter a valid URL.";
+        errorNode.classList.remove("hidden");
+        return;
+      }
+
+      loadingNode.classList.remove("hidden");
+
+      try {
+        const response = await fetch("/api/analyze-url", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+          throw new Error(result.error || "The page could not be analyzed.");
+        }
+        renderReport(result);
+      } catch {
+        errorNode.textContent = "We could not fetch this page automatically. You can still use the policy generators below.";
+        errorNode.classList.remove("hidden");
+      } finally {
+        loadingNode.classList.add("hidden");
+      }
+    });
+  }
+</script>

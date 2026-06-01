@@ -1,0 +1,29 @@
+---
+import BaseLayout from "@layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="About AI Attribution Checker"
+  description="Learn what this free llms.txt generator and AI attribution readiness checker does, and what it intentionally does not do."
+  canonicalPath="/about"
+>
+  <section class="bg-white">
+    <div class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
+      <h1 class="text-4xl font-semibold text-slate-950">About this tool</h1>
+      <div class="mt-6 space-y-5 text-base leading-8 text-slate-700">
+        <p>
+          Free llms.txt Generator & AI Attribution Policy Checker is a lightweight tool for website owners who want clearer public signals around AI crawlers, source citation, and content attribution.
+        </p>
+        <p>
+          The first version is intentionally simple. It checks a single public URL, looks for basic metadata and policy signals, checks root robots.txt and llms.txt files, and generates starter policy templates. It does not run a browser, crawl a whole site, detect plagiarism, monitor the web, or use a large language model API.
+        </p>
+        <p>
+          The tool is designed for independent bloggers, documentation teams, tutorial sites, newsletter archives, course creators, and niche publishers who want to improve attribution readiness without setting up a SaaS workflow.
+        </p>
+        <p class="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
+          This tool provides technical and content policy suggestions only. It is not legal advice. llms.txt is an emerging convention and does not guarantee compliance by AI crawlers or automated systems.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

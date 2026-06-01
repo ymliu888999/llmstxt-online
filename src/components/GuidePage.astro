@@ -1,0 +1,78 @@
+---
+import FAQ from "@components/FAQ.astro";
+import GeneratorPanel from "@components/GeneratorPanel.astro";
+import UrlAnalyzer from "@components/UrlAnalyzer.astro";
+import Waitlist from "@components/Waitlist.astro";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+interface Section {
+  heading: string;
+  paragraphs: string[];
+}
+
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
+interface Guide {
+  title: string;
+  description: string;
+  h1: string;
+  intro: string;
+  cta: string;
+  path: string;
+  generator?: {
+    kind: "llms" | "attribution" | "crawler" | "robots" | "citation";
+    title: string;
+    description: string;
+  };
+  showAnalyzer?: boolean;
+  sections: Section[];
+  faqs: FAQItem[];
+}
+
+const { guide } = Astro.props as { guide: Guide };
+---
+
+<BaseLayout title={guide.title} description={guide.description} canonicalPath={guide.path}>
+  <section class="bg-white">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <div class="max-w-3xl">
+        <h1 class="text-4xl font-semibold tracking-normal text-slate-950 sm:text-5xl">{guide.h1}</h1>
+        <p class="mt-5 text-lg leading-8 text-slate-600">{guide.intro}</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/" class="inline-flex min-h-11 items-center rounded-md bg-slate-950 px-5 text-sm font-semibold text-white hover:bg-slate-800">
+            {guide.cta}
+          </a>
+          <a href="#template" class="inline-flex min-h-11 items-center rounded-md border border-slate-300 bg-white px-5 text-sm font-semibold text-slate-700 hover:text-slate-950">
+            Use template
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+    {guide.showAnalyzer && <UrlAnalyzer compact />}
+    {guide.generator && (
+      <div id="template" class="py-8">
+        <GeneratorPanel {...guide.generator} />
+      </div>
+    )}
+
+    <article class="mx-auto max-w-3xl py-8">
+      {guide.sections.map((section) => (
+        <section class="border-t border-slate-200 py-9">
+          <h2 class="text-2xl font-semibold text-slate-950">{section.heading}</h2>
+          <div class="mt-4 space-y-4 text-base leading-8 text-slate-700">
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        </section>
+      ))}
+    </article>
+
+    <Waitlist compact />
+    <FAQ items={guide.faqs} />
+  </div>
+</BaseLayout>
